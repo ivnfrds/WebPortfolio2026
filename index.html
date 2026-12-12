@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ivan Studio — Graphic Designer & Social Media Specialist</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS Client v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #F8FAFC;
+      --navy-deep: #0D172A;
+      --sky-primary: #1D9BF0;
+      --sky-light: #38BDF8;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --border-soft: #E2E8F0;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Horizon Courts Signature Framed Hero Gradient */
+    .horizon-hero {
+      background: linear-gradient(175deg, #0969C3 0%, #2B9BF0 48%, #7CC4FA 82%, #CBE7FE 100%);
+    }
+
+    .horizon-hero-overlay {
+      background-image:
+        radial-gradient(ellipse at 18% 85%, rgba(255, 255, 255, 0.55) 0%, transparent 50%),
+        radial-gradient(ellipse at 82% 82%, rgba(255, 255, 255, 0.45) 0%, transparent 52%),
+        linear-gradient(180deg, rgba(13, 23, 42, 0.14) 0%, rgba(13, 23, 42, 0.32) 100%);
+    }
+
+    .bento-sky {
+      background: linear-gradient(145deg, #0D74CE 0%, #269EF3 100%);
+    }
+
+    /* Smooth Accordion Transition */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s ease;
+    }
+    .accordion-item.open .accordion-content {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+    .accordion-item.open .accordion-icon {
+      transform: rotate(45deg);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#1D9BF0] selection:text-white">
+
+  <!-- TOAST NOTIFICATION (Replaces alert) -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-[100] hidden max-w-sm rounded-2xl bg-[#0D172A] text-white px-4 py-3 text-xs shadow-xl border border-white/10 flex items-center gap-3">
+    <span id="toastDot" class="w-2 h-2 rounded-full bg-[#38BDF8] shrink-0"></span>
+    <span id="toastMessage" class="leading-snug">Pesan sistem</span>
+  </div>
+
+  <!-- 1. OUTER TOP NAVBAR (Horizon Courts Style) -->
+  <header class="sticky top-0 z-40 bg-[#F8FAFC]/90 backdrop-blur-md border-b border-slate-200/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <a href="#" class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-full bg-[#0D172A] text-white flex items-center justify-center font-extrabold text-xs tracking-tight">
+          IV
+        </span>
+        <span class="font-bold text-base tracking-tight text-[#0D172A]">Ivan Studio</span>
+      </a>
+
+      <!-- Center Nav Links -->
+      <nav class="hidden md:flex items-center gap-1 text-xs font-medium text-slate-600">
+        <a href="#about" class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-white text-[#0D172A] font-semibold">Tentang</a>
+        <a href="#works" class="px-3.5 py-1.5 rounded-full hover:bg-slate-100 transition-colors">Karya &amp; Naskah</a>
+        <a href="#workflow" class="px-3.5 py-1.5 rounded-full hover:bg-slate-100 transition-colors">Alur Kerja</a>
+        <a href="#system" class="px-3.5 py-1.5 rounded-full hover:bg-slate-100 transition-colors">Content App</a>
+      </nav>
+
+      <!-- Right Action Pills -->
+      <div class="flex items-center gap-2">
+        <button onclick="openAdminModal()" id="adminTriggerBtn"
+          class="px-3.5 py-2 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer">
+          Studio Admin
+        </button>
+        <a href="#works"
+          class="px-4 py-2 rounded-full bg-[#0D172A] text-white text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-slate-800 transition-colors">
+          <span>Lihat Karya</span>
+          <span>↗</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-16">
+
+    <!-- 2. FRAMED HERO SECTION (Horizon Courts Signature Rounded Container) -->
+    <section class="horizon-hero relative rounded-[28px] sm:rounded-[36px] overflow-hidden min-h-[470px] sm:min-h-[530px] flex flex-col justify-between p-6 sm:p-10 lg:p-12 text-white shadow-sm">
+      <div class="horizon-hero-overlay absolute inset-0 pointer-events-none"></div>
+
+      <!-- Top Status Pill -->
+      <div class="relative z-10 flex justify-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-[11px] font-mono-code">
+          <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
+          <span>GRAPHIC DESIGNER × SOCIAL MEDIA SPECIALIST</span>
+        </div>
+      </div>
+
+      <!-- Center Headline & Subheadline -->
+      <div class="relative z-10 text-center max-w-3xl mx-auto my-auto py-8">
+        <h1 class="text-3xl sm:text-5xl lg:text-[54px] font-bold tracking-tight leading-[1.1] mb-4 drop-shadow-xs">
+          Merancang Visual Tajam &amp; Strategi Konten Terukur.
+        </h1>
+        <p class="text-xs sm:text-base text-white/90 max-w-xl mx-auto leading-relaxed mb-7 font-normal">
+          Menggabungkan desain grafis, motion video ads, penulisan skrip, dan kalender konten berbasis data—membantu brand tampil menonjol tanpa template generik.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <a href="#works"
+            class="px-6 py-3 rounded-full bg-[#0D172A] text-white text-xs sm:text-sm font-semibold hover:bg-slate-900 transition-transform active:scale-95 shadow-md">
+            Eksplorasi Karya &amp; Naskah
+          </a>
+          <button onclick="openInspectorByIndex(0)"
+            class="px-5 py-3 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/30 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer">
+            Bedah Studi Kasus ↗
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Horizon Bar (Role Pills Left, Social/System Links Right) -->
+      <div class="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-4">
+        <div class="flex items-center gap-3">
+          <div class="flex -space-x-2">
+            <span class="w-8 h-8 rounded-full bg-[#0D172A] border-2 border-white flex items-center justify-center text-[10px] font-mono-code font-bold">Ps</span>
+            <span class="w-8 h-8 rounded-full bg-[#1D9BF0] border-2 border-white flex items-center justify-center text-[10px] font-mono-code font-bold">Ae</span>
+            <span class="w-8 h-8 rounded-full bg-white text-[#0D172A] border-2 border-white flex items-center justify-center text-[10px] font-mono-code font-bold">Copy</span>
+          </div>
+          <div class="text-[11px] leading-tight text-white/95">
+            <span class="font-semibold block">Eksekusi End-to-End</span>
+            <span class="text-white/80">Dari ide naskah hingga aset siap tayang.</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-[11px] font-medium">
+          <a href="#works" class="px-3 py-1 rounded-full bg-black/25 backdrop-blur-xs hover:bg-black/40 transition-colors">Instagram ↗</a>
+          <a href="#works" class="px-3 py-1 rounded-full bg-black/25 backdrop-blur-xs hover:bg-black/40 transition-colors">TikTok Ads ↗</a>
+          <a href="#system" class="px-3 py-1 rounded-full bg-black/25 backdrop-blur-xs hover:bg-black/40 transition-colors">Content App ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ABOUT & 3-COLUMN BENTO GRID (Exact Horizon Courts Layout) -->
+    <section id="about" class="pt-14 sm:pt-20 pb-12">
+      <!-- Top Split Header -->
+      <div class="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-10">
+        <div>
+          <span class="inline-block px-3.5 py-1 rounded-full border border-slate-200 bg-white text-xs font-semibold text-slate-700">
+            Tentang &amp; Spesialisasi
+          </span>
+        </div>
+        <p class="text-lg sm:text-2xl font-medium text-[#0D172A] max-w-2xl leading-snug">
+          Saya memadukan ketajaman visual desainer grafis dengan pola pikir strategis seorang social media specialist—memastikan setiap desain lahir dari <span class="text-slate-400">hook naskah yang kuat dan jadwal distribusi yang rapi.</span>
+        </p>
+      </div>
+
+      <!-- 3 Bento Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        
+        <!-- Card 1: Deep Navy Interactive Mode Card (Matches Horizon Left Dark Card) -->
+        <div class="rounded-[26px] bg-[#0D172A] text-white p-7 flex flex-col justify-between min-h-[280px]">
+          <div class="flex items-center justify-between">
+            <span class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-sky-400 font-mono-code text-xs font-bold">
+              01
+            </span>
+            <span class="text-[11px] font-mono-code text-slate-400">HYBRID WORKFLOW</span>
+          </div>
+
+          <div class="my-6">
+            <p id="bentoModeText" class="text-lg sm:text-xl font-medium leading-snug text-white">
+              Desain editorial &amp; motion ads <span class="text-slate-400">dengan hierarki tipografi ketat yang menghentikan scrolling di 3 detik pertama.</span>
+            </p>
+          </div>
+
+          <div class="flex items-center gap-3 pt-2">
+            <button onclick="toggleBentoMode()" id="bentoToggleBtn" type="button"
+              class="w-12 h-6 rounded-full bg-[#1D9BF0] p-1 transition-colors cursor-pointer flex items-center">
+              <span id="bentoToggleKnob" class="w-4 h-4 rounded-full bg-white transition-transform translate-x-6"></span>
+            </button>
+            <span id="bentoModeLabel" class="text-xs text-slate-300 font-medium">Mode Visual &amp; Motion</span>
+          </div>
+        </div>
+
+        <!-- Card 2: Sky Blue Visual Focus Card (Matches Horizon Middle Blue Card) -->
+        <div class="bento-sky rounded-[26px] text-white p-7 flex flex-col justify-between min-h-[280px] relative overflow-hidden">
+          <div class="flex items-center justify-between relative z-10">
+            <span class="text-[11px] font-mono-code uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full">
+              Deliverables Utama
+            </span>
+            <span class="text-xs font-mono-code">4:5 &amp; 9:16</span>
+          </div>
+
+          <!-- Clean Mini UI Preview Inside Card -->
+          <div class="relative z-10 my-5 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 p-4 space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold">IG Carousel &amp; Key Visual</span>
+              <span class="font-mono-code text-[10px] bg-white text-[#0D172A] px-2 py-0.5 rounded-full font-bold">READY</span>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold">Hook Video Script &amp; Caption</span>
+              <span class="font-mono-code text-[10px] bg-white text-[#0D172A] px-2 py-0.5 rounded-full font-bold">READY</span>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold">Monthly Content Calendar</span>
+              <span class="font-mono-code text-[10px] bg-white text-[#0D172A] px-2 py-0.5 rounded-full font-bold">SYNCED</span>
+            </div>
+          </div>
+
+          <div class="relative z-10 text-center">
+            <span class="inline-block px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-xs text-xs font-semibold">
+              Visual + Naskah dalam Satu Sistem
+            </span>
+          </div>
+        </div>
+
+        <!-- Card 3: White Dot-Matrix Metric Card (Matches Horizon Right 100+ Card) -->
+        <div class="rounded-[26px] bg-white border border-slate-200/80 p-7 flex flex-col justify-between min-h-[280px]">
+          <div>
+            <div class="text-4xl sm:text-5xl font-extrabold tracking-tight text-[#0D172A]">140+</div>
+            <div class="text-sm font-bold text-[#0D172A] mt-1">Aset Desain &amp; Skrip Tayang</div>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+              Distribusi fokus pekerjaan di berbagai kebutuhan kampanye organik maupun iklan berbayar.
+            </p>
+          </div>
+
+          <!-- Dot-Matrix Progress Rows (Signature Horizon Courts Detail) -->
+          <div class="space-y-3 pt-5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium text-slate-700 w-28">Graphic Design</span>
+              <div class="flex items-center gap-1">
+                <span class="w-2 h-2 rounded-full bg-[#1D9BF0]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#1D9BF0]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#1D9BF0]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#1D9BF0]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#1D9BF0]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#1D9BF0]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#1D9BF0]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#1D9BF0]"></span>
+                <span class="w-2 h-2 rounded-full bg-slate-200"></span>
+              </div>
+              <span class="font-mono-code font-bold text-slate-700 w-8 text-right">60</span>
+            </div>
+
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium text-slate-700 w-28">Motion &amp; Ads</span>
+              <div class="flex items-center gap-1">
+                <span class="w-2 h-2 rounded-full bg-[#1D9BF0]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#1D9BF0]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#1D9BF0]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#1D9BF0]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#1D9BF0]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#1D9BF0]"></span>
+                <span class="w-2 h-2 rounded-full bg-slate-200"></span>
+                <span class="w-2 h-2 rounded-full bg-slate-200"></span>
+                <span class="w-2 h-2 rounded-full bg-slate-200"></span>
+              </div>
+              <span class="font-mono-code font-bold text-slate-700 w-8 text-right">45</span>
+            </div>
+
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium text-slate-700 w-28">Scripts &amp; Plan</span>
+              <div class="flex items-center gap-1">
+                <span class="w-2 h-2 rounded-full bg-[#1D9BF0]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#1D9BF0]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#1D9BF0]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#1D9BF0]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#1D9BF0]"></span>
+                <span class="w-2 h-2 rounded-full bg-slate-200"></span>
+                <span class="w-2 h-2 rounded-full bg-slate-200"></span>
+                <span class="w-2 h-2 rounded-full bg-slate-200"></span>
+                <span class="w-2 h-2 rounded-full bg-slate-200"></span>
+              </div>
+              <span class="font-mono-code font-bold text-slate-700 w-8 text-right">35</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 4-COLUMN KEY NUMBERS ROW (Matches Horizon Courts "A few more facts about us in numbers") -->
+      <div class="mt-14 pt-10 border-t border-slate-200/80 text-center">
+        <p class="text-sm font-medium text-slate-600 mb-8">Ringkasan Dampak &amp; Konsistensi Produksi</p>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+          <div>
+            <div class="text-3xl sm:text-4xl font-extrabold text-[#0D172A] tracking-tight">48+</div>
+            <div class="text-xs text-slate-500 mt-1">Kampanye Konten &amp; Ads</div>
+          </div>
+          <div>
+            <div class="text-3xl sm:text-4xl font-extrabold text-[#0D172A] tracking-tight">44.2%</div>
+            <div class="text-xs text-slate-500 mt-1">Rata-rata 3s Thumbstop Rate</div>
+          </div>
+          <div>
+            <div class="text-3xl sm:text-4xl font-extrabold text-[#0D172A] tracking-tight">4.1x</div>
+            <div class="text-xs text-slate-500 mt-1">Peak ROAS Creative Ads</div>
+          </div>
+          <div>
+            <div class="text-3xl sm:text-4xl font-extrabold text-[#0D172A] tracking-tight">Sen–Sab</div>
+            <div class="text-xs text-slate-500 mt-1">Ritme Pipeline Terjadwal</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SELECTED WORKS & DELIVERABLE ARCHIVE (Connected to Supabase) -->
+    <section id="works" class="py-12 sm:py-16 border-t border-slate-200/80">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div>
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="px-3.5 py-1 rounded-full border border-slate-200 bg-white text-xs font-semibold text-slate-700">
+              Selected Works
+            </span>
+            <span id="dbStatusBadge" class="px-3 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-mono-code">
+              Memuat arsip...
+            </span>
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-bold tracking-tight text-[#0D172A]">
+            Hasil Karya Visual, Naskah &amp; Jadwal Konten
+          </h2>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="setFilter('all')" data-filter="all"
+            class="filter-btn px-4 py-2 rounded-full text-xs font-semibold border border-slate-200 cursor-pointer transition-colors">
+            Semua
+          </button>
+          <button onclick="setFilter('visual')" data-filter="visual"
+            class="filter-btn px-4 py-2 rounded-full text-xs font-semibold border border-slate-200 cursor-pointer transition-colors">
+            Graphic &amp; Carousel
+          </button>
+          <button onclick="setFilter('motion')" data-filter="motion"
+            class="filter-btn px-4 py-2 rounded-full text-xs font-semibold border border-slate-200 cursor-pointer transition-colors">
+            Motion &amp; Ads
+          </button>
+          <button onclick="setFilter('strategy')" data-filter="strategy"
+            class="filter-btn px-4 py-2 rounded-full text-xs font-semibold border border-slate-200 cursor-pointer transition-colors">
+            Naskah &amp; Content Plan
+          </button>
+        </div>
+      </div>
+
+      <!-- Projects Grid -->
+      <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-7">
+        <!-- Rendered dynamically from Supabase or Fallback Starter Items -->
+      </div>
+    </section>
+
+    <!-- 5. WORKFLOW & CAPABILITIES ACCORDION (Exact Horizon Courts FAQ/Services Accordion) -->
+    <section id="workflow" class="py-12 sm:py-16 border-t border-slate-200/80">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        
+        <!-- Left Column (Tag + Visual Card like Horizon Courts) -->
+        <div class="lg:col-span-5 space-y-6">
+          <span class="inline-block px-3.5 py-1 rounded-full border border-slate-200 bg-white text-xs font-semibold text-slate-700">
+            Alur Kerja &amp; Sistem
+          </span>
+
+          <div id="system" class="rounded-[26px] bento-sky text-white p-7 relative overflow-hidden">
+            <div class="text-[11px] font-mono-code uppercase tracking-wider bg-white/15 inline-block px-3 py-1 rounded-full mb-4">
+              FEATURED INTERNAL TOOL
+            </div>
+            <h3 class="text-xl sm:text-2xl font-bold leading-snug mb-3">
+              Content Tracking Web App (GitHub + Vercel + Supabase)
+            </h3>
+            <p class="text-xs sm:text-sm text-white/90 leading-relaxed mb-6">
+              Untuk menghindari revisi tercecer dan jadwal yang terlewat, saya membangun aplikasi pelacak produksi konten sendiri yang menyatukan status naskah, desain, dan jadwal tayang.
+            </p>
+            <div class="rounded-2xl bg-[#0D172A] p-4 text-xs font-mono-code space-y-2">
+              <div class="flex justify-between text-sky-400">
+                <span>PIPELINE STATUS</span>
+                <span>ACTIVE</span>
+              </div>
+              <div class="flex justify-between text-slate-300">
+                <span>01. Ide &amp; Content Pillar</span>
+                <span class="text-emerald-400">TERKUNCI</span>
+              </div>
+              <div class="flex justify-between text-slate-300">
+                <span>02. Draft Skrip &amp; Hook</span>
+                <span class="text-emerald-400">DISETUJUI</span>
+              </div>
+              <div class="flex justify-between text-slate-300">
+                <span>03. Desain &amp; Motion</span>
+                <span class="text-sky-400">SIAP TAYANG</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column (Heading + Expandable Accordion Rows with Dark '+' Buttons) -->
+        <div class="lg:col-span-7">
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#0D172A] mb-6 leading-snug">
+            Bagaimana saya menggabungkan desain visual dan pengelolaan media sosial dalam satu proses kerja?
+          </h2>
+
+          <div class="space-y-3" id="accordionList">
+            <!-- Accordion 1 -->
+            <div class="accordion-item open rounded-2xl bg-white border border-slate-200/80 px-5 py-4">
+              <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between gap-4 text-left cursor-pointer">
+                <span class="text-sm sm:text-base font-semibold text-[#0D172A]">01. Riset Pilar Konten &amp; Perencanaan Kalender</span>
+                <span class="accordion-icon w-7 h-7 rounded-full bg-[#0D172A] text-white flex items-center justify-center text-sm shrink-0 transition-transform">+</span>
+              </button>
+              <div class="accordion-content">
+                <div class="accordion-inner">
+                  <p class="pt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Menyusun matriks konten mingguan dan bulanan yang seimbang antara edukasi, agitasi masalah audiens, social proof, dan penawaran langsung agar akun tumbuh organik sekaligus mendorong konversi.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Accordion 2 -->
+            <div class="accordion-item rounded-2xl bg-white border border-slate-200/80 px-5 py-4">
+              <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between gap-4 text-left cursor-pointer">
+                <span class="text-sm sm:text-base font-semibold text-[#0D172A]">02. Penulisan Draft Naskah, Hook Video &amp; Caption</span>
+                <span class="accordion-icon w-7 h-7 rounded-full bg-[#0D172A] text-white flex items-center justify-center text-sm shrink-0 transition-transform">+</span>
+              </button>
+              <div class="accordion-content">
+                <div class="accordion-inner">
+                  <p class="pt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Setiap konten dimulai dari naskah terstruktur: Hook 3 detik pertama, jembatan masalah, bukti/solusi inti, hingga Call-to-Action spesifik—lengkap dengan arahan visual untuk tiap slide atau adegan video.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Accordion 3 -->
+            <div class="accordion-item rounded-2xl bg-white border border-slate-200/80 px-5 py-4">
+              <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between gap-4 text-left cursor-pointer">
+                <span class="text-sm sm:text-base font-semibold text-[#0D172A]">03. Desain Grafis Editorial &amp; Carousel Instagram</span>
+                <span class="accordion-icon w-7 h-7 rounded-full bg-[#0D172A] text-white flex items-center justify-center text-sm shrink-0 transition-transform">+</span>
+              </button>
+              <div class="accordion-content">
+                <div class="accordion-inner">
+                  <p class="pt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Merancang visual 4:5 dengan tipografi tegas, grid bersih, dan infografis yang mudah dipindai sehingga meningkatkan save rate dan share secara alami tanpa kesan template murahan.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Accordion 4 -->
+            <div class="accordion-item rounded-2xl bg-white border border-slate-200/80 px-5 py-4">
+              <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between gap-4 text-left cursor-pointer">
+                <span class="text-sm sm:text-base font-semibold text-[#0D172A]">04. Produksi Motion Video Ads (Reels &amp; TikTok 9:16)</span>
+                <span class="accordion-icon w-7 h-7 rounded-full bg-[#0D172A] text-white flex items-center justify-center text-sm shrink-0 transition-transform">+</span>
+              </button>
+              <div class="accordion-content">
+                <div class="accordion-inner">
+                  <p class="pt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Mengolah materi mentah menjadi video iklan dinamis dengan kinetic typography, transisi ritmis, dan variasi hook A/B testing untuk kebutuhan Meta Ads maupun TikTok Ads.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 flex flex-wrap items-center justify-between gap-4 pt-2">
+            <span class="text-xs text-slate-500">Ingin berdiskusi soal kebutuhan desain atau pengelolaan konten brand kamu?</span>
+            <a href="#footer-contact" class="px-5 py-2.5 rounded-full bg-[#1D9BF0] text-white text-xs font-semibold hover:bg-sky-600 transition-colors">
+              Hubungi Saya ↗
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 6. DEEP NAVY FOOTER (Exact Horizon Courts Dark Footer) -->
+  <footer id="footer-contact" class="bg-[#0D172A] text-white pt-14 pb-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col md:flex-row md:items-start justify-between gap-8 pb-12 border-b border-white/10">
+        <div class="max-w-md">
+          <p class="text-base sm:text-lg text-slate-200 leading-relaxed mb-5">
+            Siap berkolaborasi membangun visual yang berkarakter dan sistem konten yang konsisten untuk brand atau tim Anda.
+          </p>
+          <a href="mailto:halo@ivanstudio.id"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1D9BF0] text-white text-xs font-semibold hover:bg-sky-500 transition-colors">
+            Kirim Email Kolaborasi ↗
+          </a>
+        </div>
+
+        <div>
+          <div class="text-xs text-slate-400 mb-3">Kanal &amp; Portofolio</div>
+          <div class="flex flex-wrap gap-2">
+            <a href="#works" class="px-4 py-1.5 rounded-full border border-white/15 text-xs hover:bg-white/10 transition-colors">Instagram</a>
+            <a href="#works" class="px-4 py-1.5 rounded-full border border-white/15 text-xs hover:bg-white/10 transition-colors">TikTok</a>
+            <a href="#works" class="px-4 py-1.5 rounded-full border border-white/15 text-xs hover:bg-white/10 transition-colors">LinkedIn</a>
+            <button onclick="openAdminModal()" class="px-4 py-1.5 rounded-full border border-white/15 text-xs text-sky-400 hover:bg-white/10 transition-colors cursor-pointer">
+              Studio Admin
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-10 flex flex-col md:flex-row md:items-end justify-between gap-8">
+        <div class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white">
+          Ivan Studio
+        </div>
+
+        <div class="grid grid-cols-2 gap-8 text-xs text-slate-400">
+          <div class="space-y-2">
+            <div class="text-white font-semibold">Navigasi</div>
+            <a href="#about" class="block hover:text-white">Tentang</a>
+            <a href="#works" class="block hover:text-white">Karya &amp; Naskah</a>
+            <a href="#workflow" class="block hover:text-white">Alur Kerja</a>
+          </div>
+          <div class="space-y-2">
+            <div class="text-white font-semibold">Spesialisasi</div>
+            <div>Graphic &amp; Carousel</div>
+            <div>Motion Video Ads</div>
+            <div>Scripts &amp; Content Plan</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
+        <span>© 2026 Ivan Studio — Antislop Editorial-SaaS Portfolio</span>
+        <span>Powered by GitHub + Vercel + Supabase</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: DELIVERABLE INSPECTOR (Visual + Naskah/Caption + Jadwal)     -->
+  <!-- ===================================================================== -->
+  <div id="inspectorModal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6" onclick="if(event.target.id==='inspectorModal') closeInspector()">
+    <div class="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-[28px] bg-white border border-slate-200 shadow-2xl">
+      
+      <!-- Sticky Top Bar -->
+      <div class="sticky top-0 z-20 px-5 sm:px-7 py-4 bg-white/95 backdrop-blur-md border-b border-slate-200 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5">
+          <span id="m-code" class="px-3 py-1 rounded-full bg-[#0D172A] text-white text-[11px] font-mono-code font-bold">PRJ-01</span>
+          <span id="m-client" class="text-xs font-semibold text-slate-600">Client Name</span>
+        </div>
+        <button onclick="closeInspector()" class="px-4 py-1.5 rounded-full border border-slate-200 text-xs font-semibold hover:bg-slate-100 cursor-pointer">
+          Tutup ✕
+        </button>
+      </div>
+
+      <!-- Modal Content -->
+      <div class="p-5 sm:p-8">
+        <h3 id="m-title" class="text-xl sm:text-3xl font-bold tracking-tight text-[#0D172A] mb-2">Judul Proyek</h3>
+        <p id="m-summary" class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-6">Ringkasan</p>
+
+        <!-- Metadata Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs mb-6">
+          <div>
+            <span class="text-[10px] font-mono-code uppercase text-slate-400 block">Peran</span>
+            <span id="m-role" class="font-bold text-[#0D172A]">Role</span>
+          </div>
+          <div>
+            <span class="text-[10px] font-mono-code uppercase text-slate-400 block">Format</span>
+            <span id="m-format" class="font-bold text-[#0D172A]">Format</span>
+          </div>
+          <div>
+            <span class="text-[10px] font-mono-code uppercase text-slate-400 block">Content Pillar</span>
+            <span id="m-pillar" class="font-bold text-[#0D172A]">Pillar</span>
+          </div>
+          <div>
+            <span class="text-[10px] font-mono-code uppercase text-slate-400 block">Performa</span>
+            <span id="m-metric" class="font-bold text-[#1D9BF0]">Metric</span>
+          </div>
+        </div>
+
+        <!-- 3-Tab Switcher -->
+        <div class="flex flex-wrap gap-2 mb-6">
+          <button onclick="switchModalTab('visual')" id="mtab-visual"
+            class="px-4 py-2 rounded-full text-xs font-semibold border border-slate-200 cursor-pointer transition-colors">
+            01. Visual &amp; Motion
+          </button>
+          <button onclick="switchModalTab('script')" id="mtab-script"
+            class="px-4 py-2 rounded-full text-xs font-semibold border border-slate-200 cursor-pointer transition-colors">
+            02. Draft Naskah &amp; Caption
+          </button>
+          <button onclick="switchModalTab('schedule')" id="mtab-schedule"
+            class="px-4 py-2 rounded-full text-xs font-semibold border border-slate-200 cursor-pointer transition-colors">
+            03. Jadwal Konten
+          </button>
+        </div>
+
+        <!-- TAB 1: VISUAL / MEDIA -->
+        <div id="mpanel-visual">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-5 sm:p-8 flex flex-col items-center">
+            <div id="m-media-stage" class="w-full max-w-md flex justify-center"></div>
+            <div id="m-slide-controls" class="flex flex-wrap items-center justify-center gap-2 mt-5"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: SCRIPT & CAPTION -->
+        <div id="mpanel-script" class="hidden space-y-5">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2.5">Struktur Naskah / Video Script</div>
+            <div id="m-script-list" class="space-y-2.5"></div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Caption Siap Tayang</span>
+              <button onclick="copyCaptionText()" id="m-copy-btn"
+                class="px-3.5 py-1 rounded-full bg-[#0D172A] text-white text-[11px] font-semibold cursor-pointer">
+                Salin Caption
+              </button>
+            </div>
+            <pre id="m-caption" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-mono-code whitespace-pre-wrap leading-relaxed text-slate-800"></pre>
+          </div>
+        </div>
+
+        <!-- TAB 3: CONTENT SCHEDULE -->
+        <div id="mpanel-schedule" class="hidden">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-3">Konteks Kalender Konten</div>
+          <div id="m-schedule-list" class="space-y-2"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: STUDIO ADMIN (Supabase Login + Upload Media + CRUD Karya)    -->
+  <!-- ===================================================================== -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6" onclick="if(event.target.id==='adminModal') closeAdminModal()">
+    <div class="w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-[28px] bg-white border border-slate-200 shadow-2xl">
+      
+      <!-- Header -->
+      <div class="sticky top-0 z-20 px-6 py-4 bg-[#0D172A] text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#38BDF8]"></span>
+          <span class="font-bold text-sm">Studio Admin — Kelola Portofolio Supabase</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="handleAdminLogout()" id="logoutBtn" class="hidden px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-xs cursor-pointer">
+            Keluar
+          </button>
+          <button onclick="closeAdminModal()" class="px-3.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-xs cursor-pointer">
+            Tutup ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW A: LOGIN FORM (Shown when not logged in) -->
+      <div id="adminLoginView" class="p-6 sm:p-10 max-w-md mx-auto">
+        <h3 class="text-xl font-bold text-[#0D172A] mb-1">Masuk ke Studio Admin</h3>
+        <p class="text-xs text-slate-500 mb-6">Gunakan akun Email &amp; Password yang sudah kamu buat di Supabase Authentication.</p>
+
+        <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Email Admin</label>
+            <input type="email" id="adminEmail" required placeholder="nama@email.com"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#1D9BF0]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+            <input type="password" id="adminPassword" required placeholder="••••••••"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#1D9BF0]" />
+          </div>
+          <button type="submit" id="loginSubmitBtn"
+            class="w-full py-3 rounded-full bg-[#0D172A] text-white text-xs font-bold hover:bg-slate-800 transition-colors cursor-pointer">
+            Masuk &amp; Kelola Karya
+          </button>
+        </form>
+      </div>
+
+      <!-- VIEW B: ADMIN DASHBOARD (Shown when authenticated) -->
+      <div id="adminDashboardView" class="hidden p-5 sm:p-8 space-y-8">
+        
+        <!-- Form Tambah / Edit Karya -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h4 id="formModeTitle" class="text-base font-bold text-[#0D172A]">+ Tambah Karya Baru ke Portofolio</h4>
+            <button type="button" onclick="resetAdminForm()" class="text-xs text-slate-500 hover:text-slate-800 underline cursor-pointer">
+              Reset Form
+            </button>
+          </div>
+
+          <form onsubmit="handleSavePortfolio(event)" class="space-y-4 text-xs">
+            <input type="hidden" id="editItemId" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="font-semibold block mb-1">Kode Proyek *</label>
+                <input type="text" id="fCode" required placeholder="PRJ-01" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white" />
+              </div>
+              <div>
+                <label class="font-semibold block mb-1">Nama Brand / Klien *</label>
+                <input type="text" id="fClient" required placeholder="NaturaSkin Indonesia" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white" />
+              </div>
+              <div>
+                <label class="font-semibold block mb-1">Kategori Filter *</label>
+                <select id="fCategory" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white">
+                  <option value="visual">Graphic &amp; Carousel</option>
+                  <option value="motion">Motion &amp; Ads</option>
+                  <option value="strategy">Naskah &amp; Content Plan</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="font-semibold block mb-1">Judul Kampanye / Karya *</label>
+              <input type="text" id="fTitle" required placeholder="Ceramide Barrier Reset — Edu-Carousel Series" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="font-semibold block mb-1">Peran *</label>
+                <input type="text" id="fRole" required placeholder="Graphic Designer & Copy" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white" />
+              </div>
+              <div>
+                <label class="font-semibold block mb-1">Format &amp; Rasio *</label>
+                <input type="text" id="fFormat" required placeholder="IG Carousel 4:5 • 5 Slides" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white" />
+              </div>
+              <div>
+                <label class="font-semibold block mb-1">Content Pillar *</label>
+                <input type="text" id="fPillar" required placeholder="Education & Proof" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white" />
+              </div>
+              <div>
+                <label class="font-semibold block mb-1">Hasil / Metrik *</label>
+                <input type="text" id="fMetric" required placeholder="Save Rate 6.4% • ROAS 4.1x" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white" />
+              </div>
+            </div>
+
+            <div>
+              <label class="font-semibold block mb-1">Ringkasan Singkat *</label>
+              <textarea id="fSummary" rows="2" required placeholder="Jelaskan tujuan desain/kampanye dan pendekatan visualnya..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white"></textarea>
+            </div>
+
+            <!-- Upload Visual / Video to Supabase Storage -->
+            <div class="p-4 rounded-xl bg-white border border-dashed border-sky-400">
+              <label class="font-bold text-[#0D172A] block mb-1">Upload Gambar Desain (PNG/JPG/WebP) atau Video Pendek (MP4)</label>
+              <p class="text-[11px] text-slate-500 mb-2">Bisa pilih beberapa slide sekaligus. File akan otomatis tersimpan di Supabase Storage.</p>
+              <input type="file" id="fMediaFiles" multiple accept="image/*,video/mp4,video/webm"
+                class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 cursor-pointer" />
+              <div id="existingMediaPreview" class="mt-2 text-[11px] font-mono-code text-slate-500"></div>
+            </div>
+
+            <!-- Script / Naskah Input -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="font-semibold block mb-1">Draft Naskah / Hook Script (1 baris per bagian)</label>
+                <p class="text-[10px] text-slate-500 mb-1">Format: <code>TAG | Arahan Visual | Isi Teks/Naskah</code></p>
+                <textarea id="fScriptLines" rows="4" placeholder="HOOK 00:03 | Close-up produk + headline | Stop pakai serum yang sudah teroksidasi!&#10;BODY 00:10 | Diagram perbandingan 3:1:1 | Formula kapsul mikro menjaga stabilitas."
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white font-mono-code text-[11px]"></textarea>
+              </div>
+
+              <div>
+                <label class="font-semibold block mb-1">Jadwal Konten Mingguan (1 baris per hari)</label>
+                <p class="text-[10px] text-slate-500 mb-1">Format: <code>HARI | Pilar Konten | Judul Konten | STATUS</code></p>
+                <textarea id="fScheduleLines" rows="4" placeholder="SENIN | Myth-Busting Reels | 3 Tanda Skin Barrier Rusak | PUBLISHED&#10;RABU | Edu-Carousel | Panduan Ceramide 3:1:1 | FEATURED"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white font-mono-code text-[11px]"></textarea>
+              </div>
+            </div>
+
+            <div>
+              <label class="font-semibold block mb-1">Caption Lengkap</label>
+              <textarea id="fCaption" rows="3" placeholder="Tulis caption lengkap beserta hashtag di sini..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white"></textarea>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="submit" id="savePortfolioBtn"
+                class="px-6 py-2.5 rounded-full bg-[#1D9BF0] text-white font-bold hover:bg-sky-600 transition-colors cursor-pointer">
+                Simpan &amp; Tayangkan ke Portofolio
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Daftar Karya Tersimpan di Supabase -->
+        <div>
+          <h4 class="text-sm font-bold text-[#0D172A] mb-3">Daftar Karya di Database Supabase</h4>
+          <div id="adminItemsList" class="space-y-2.5">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. KONFIGURASI SUPABASE (Sudah terisi dengan kredensial proyekmu)
+    // =========================================================================
+    const SUPABASE_URL = "https://amuvgwcgphryvlzybthe.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_pqntz-98_OUAZW4j9b-yTA_3iBYBYDT";
+
+    let supabaseClient = null;
+    try {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    } catch (err) {
+      console.error("Gagal inisialisasi Supabase:", err);
+    }
+
+    // =========================================================================
+    // 2. DATA STARTER (Tampil otomatis sebelum kamu upload karya pertama)
+    // =========================================================================
+    const starterProjects = [
+      {
+        id: "demo-1",
+        isDemo: true,
+        code: "PRJ-01",
+        title: "Ceramide Barrier Reset — Edu-Carousel & Conversion Series",
+        client: "NaturaSkin Indonesia",
+        category: "visual",
+        category_tag: "Graphic & Carousel",
+        format: "IG Carousel (4:5) • 5 Slides",
+        role: "Graphic Designer & Copywriter",
+        pillar: "Education & Problem-Solution",
+        metric: "Save Rate 6.4% • +38% Profile Visits",
+        summary: "Kampanye edukasi skin barrier dengan hierarki tipografi editorial dan diagram rasio lipid yang dirancang mudah dipindai dalam 3 detik.",
+        media_urls: [],
+        fallbackSvg: `<svg viewBox="0 0 320 380" class="w-full h-auto rounded-2xl border border-slate-200 bg-[#F8FAFC] text-[#0D172A]">
+          <rect x="20" y="20" width="280" height="340" rx="18" fill="#FFFFFF" stroke="#E2E8F0"/>
+          <rect x="36" y="38" width="110" height="22" rx="11" fill="#1D9BF0"/>
+          <text x="46" y="52" font-family="monospace" font-size="9" fill="#FFFFFF" font-weight="bold">LAB NOTE // 04</text>
+          <text x="36" y="102" font-family="sans-serif" font-size="25" font-weight="bold">KENAPA KULIT</text>
+          <text x="36" y="132" font-family="sans-serif" font-size="25" font-weight="bold">TETAP KERING</text>
+          <text x="36" y="162" font-family="sans-serif" font-size="25" font-weight="bold" fill="#1D9BF0">PADAHAL PAKAI</text>
+          <text x="36" y="192" font-family="sans-serif" font-size="25" font-weight="bold" fill="#1D9BF0">MOISTURIZER?</text>
+          <text x="36" y="232" font-family="monospace" font-size="10" fill="#64748B">Protokol rasio lipid 3:1:1 untuk</text>
+          <text x="36" y="248" font-family="monospace" font-size="10" fill="#64748B">memperbaiki lapisan pelindung kulit.</text>
+          <rect x="36" y="294" width="248" height="38" rx="19" fill="#0D172A"/>
+          <text x="160" y="317" font-family="monospace" font-size="10" fill="#FFFFFF" text-anchor="middle">GESER UNTUK DIAGNOSA →</text>
+        </svg>`,
+        script_blocks: [
+          { tag: "SLIDE 01 [HOOK]", visual: "Headline tegas di atas kartu putih bersih dengan aksen biru langit.", copy: "Kenapa kulit tetap kering & perih padahal sudah pakai moisturizer tebal setiap malam?" },
+          { tag: "SLIDE 02-04 [BODY]", visual: "Diagram batang proporsi 3:1:1 Ceramide, Cholesterol, dan Fatty Acid.", copy: "Masalahnya bukan kurang lembap, tapi rasio lipid barrier yang timpang sehingga air menguap." },
+          { tag: "SLIDE 05 [CTA]", visual: "Checklist 3 langkah perbaikan barrier selama 14 hari.", copy: "Simpan panduan ini sebelum belanja skincare bulan ini." }
+        ],
+        caption_text: "Pakai moisturizer 2x sehari tapi kulit masih terasa ketarik? Bisa jadi rasio lipid di skin barrier kamu sedang tidak seimbang.\n\nGeser sampai slide 5 untuk cek protokol 14 hari menenangkan kulit kemerahan.\n\n#SkinBarrierRepair #SkincareEdukasi",
+        schedule_items: [
+          { day: "SENIN", pillar: "Myth-Busting Reels", title: "3 Tanda Over-Exfoliation dalam 5 Detik", status: "PUBLISHED" },
+          { day: "RABU", pillar: "Deep Edu-Carousel", title: "Ceramide Barrier Reset — Formula 3:1:1", status: "FEATURED" },
+          { day: "JUMAT", pillar: "UGC Social Proof", title: "Review Tekstur 14 Hari Pemakaian", status: "SCHEDULED" }
+        ]
+      },
+      {
+        id: "demo-2",
+        isDemo: true,
+        code: "PRJ-02",
+        title: "3-Second Hook Motion Ads — Serum Vitamin C Anti-Oksidasi",
+        client: "Lumière Derm Lab",
+        category: "motion",
+        category_tag: "Motion & Ads",
+        format: "TikTok / Meta Reels (9:16) • 18s",
+        role: "Motion Designer & Ad Scriptwriter",
+        pillar: "Performance Paid Ads (Direct Response)",
+        metric: "Thumbstop Rate 44.2% • ROAS 4.1x",
+        summary: "Iklan video pendek 18 detik dengan kinetic typography berkecepatan tinggi dan visualisasi uji oksidasi split-screen.",
+        media_urls: [],
+        fallbackSvg: `<svg viewBox="0 0 320 380" class="w-full h-auto rounded-2xl border border-slate-800 bg-[#0D172A] text-white">
+          <rect x="24" y="24" width="90" height="22" rx="11" fill="#38BDF8"/>
+          <text x="34" y="38" font-family="monospace" font-size="9" fill="#0D172A" font-weight="bold">REC 00:01.4</text>
+          <rect x="24" y="64" width="128" height="125" rx="14" fill="#1E293B" stroke="#F59E0B"/>
+          <text x="88" y="130" font-family="monospace" font-size="10" fill="#F59E0B" text-anchor="middle">TEROKSIDASI</text>
+          <rect x="168" y="64" width="128" height="125" rx="14" fill="#1E293B" stroke="#38BDF8"/>
+          <text x="232" y="130" font-family="monospace" font-size="10" fill="#38BDF8" text-anchor="middle">MICRO-CAP</text>
+          <text x="24" y="232" font-family="sans-serif" font-size="22" font-weight="bold">JANGAN PAKAI</text>
+          <text x="24" y="260" font-family="sans-serif" font-size="22" font-weight="bold" fill="#38BDF8">VIT C YANG SUDAH</text>
+          <text x="24" y="288" font-family="sans-serif" font-size="22" font-weight="bold">BERUBAH KUNING!</text>
+          <rect x="24" y="316" width="272" height="36" rx="18" fill="#FFFFFF"/>
+          <text x="160" y="338" font-family="monospace" font-size="10" fill="#0D172A" font-weight="bold" text-anchor="middle">UJI STABILITAS 30 HARI →</text>
+        </svg>`,
+        script_blocks: [
+          { tag: "00:00 - 00:03 [HOOK]", visual: "Close-up pipet serum kuning pekat dicoret, disandingkan botol airless baru.", copy: "Stop pakai serum Vitamin C kalau warnanya sudah berubah kuning pekat—bukannya cerah, kulit malah iritasi." },
+          { tag: "00:03 - 00:12 [BODY]", visual: "Motion graphics molekul kapsul terbuka + overlay angka -42% noda hitam.", copy: "Lumière mengunci 15% Ethyl Ascorbic Acid dalam kapsul mikro kedap udara." },
+          { tag: "00:12 - 00:18 [CTA]", visual: "Paket bundling + badge garansi 14 hari.", copy: "Ambil promo bundling 2 botol hari ini sebelum batch produksi bulan ini habis." }
+        ],
+        caption_text: "Cek botol serum Vitamin C di meja rias kamu sekarang—masih bening atau sudah berubah warna?\n\nKlik tombol di bawah untuk klaim harga khusus peluncuran.",
+        schedule_items: [
+          { day: "SELASA", pillar: "Ad Creative Hook A", title: "Serum Kuning Teroksidasi — 18s Motion", status: "WINNER AD" },
+          { day: "KAMIS", pillar: "Ad Creative Hook B", title: "Tekstur Water-Drop Tanpa Lengket — 15s", status: "ACTIVE" }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE APLIKASI
+    // =========================================================================
+    let allProjects = [];
+    let activeFilter = "all";
+    let bentoIsStrategy = false;
+    let currentModalProject = null;
+    let currentMediaIndex = 0;
+    let currentUser = null;
+
+    // =========================================================================
+    // 4. UTILITAS UI (Toast, Accordion, Bento Toggle)
+    // =========================================================================
+    function showToast(msg, isError = false) {
+      const box = document.getElementById("toastBox");
+      const dot = document.getElementById("toastDot");
+      const text = document.getElementById("toastMessage");
+      text.textContent = msg;
+      dot.className = `w-2 h-2 rounded-full shrink-0 ${isError ? "bg-rose-400" : "bg-[#38BDF8]"}`;
+      box.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add("hidden"), 3800);
+    }
+
+    function toggleAccordion(btn) {
+      const item = btn.closest(".accordion-item");
+      item.classList.toggle("open");
+    }
+
+    function toggleBentoMode() {
+      bentoIsStrategy = !bentoIsStrategy;
+      const knob = document.getElementById("bentoToggleKnob");
+      const label = document.getElementById("bentoModeLabel");
+      const text = document.getElementById("bentoModeText");
+
+      if (bentoIsStrategy) {
+        knob.classList.remove("translate-x-6");
+        knob.classList.add("translate-x-0");
+        label.textContent = "Mode Naskah & Content Plan";
+        text.innerHTML = `Arsitektur naskah &amp; kalender konten <span class="text-slate-400">berbasis pilar yang menjaga konsistensi pesan dari awareness hingga konversi.</span>`;
+      } else {
+        knob.classList.remove("translate-x-0");
+        knob.classList.add("translate-x-6");
+        label.textContent = "Mode Visual & Motion";
+        text.innerHTML = `Desain editorial &amp; motion ads <span class="text-slate-400">dengan hierarki tipografi ketat yang menghentikan scrolling di 3 detik pertama.</span>`;
+      }
+    }
+
+    // =========================================================================
+    // 5. AMBIL DATA DARI SUPABASE
+    // =========================================================================
+    async function loadPortfolioData() {
+      const badge = document.getElementById("dbStatusBadge");
+      try {
+        if (!supabaseClient) throw new Error("Klien Supabase belum siap.");
+
+        const { data, error } = await supabaseClient
+          .from("portfolio_items")
+          .select("*")
+          .order("sort_order", { ascending: true })
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        if (data && data.length > 0) {
+          allProjects = data;
+          badge.textContent = `● Live Supabase (${data.length} Karya)`;
+          badge.className = "px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-mono-code";
+        } else {
+          allProjects = starterProjects;
+          badge.textContent = "● Terhubung (Contoh Starter — Tambah via Admin)";
+          badge.className = "px-3 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-mono-code";
+        }
+      } catch (err) {
+        console.warn("Menggunakan data starter:", err.message);
+        allProjects = starterProjects;
+        badge.textContent = "● Mode Pratinjau";
+      }
+
+      renderProjectsGrid();
+      renderAdminItemsList();
+    }
+
+    // =========================================================================
+    // 6. RENDER KARTU PORTOFOLIO & FILTER
+    // =========================================================================
+    function setFilter(category) {
+      activeFilter = category;
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        if (btn.getAttribute("data-filter") === category) {
+          btn.classList.add("bg-[#0D172A]", "text-white", "border-[#0D172A]");
+          btn.classList.remove("bg-white", "text-slate-700");
+        } else {
+          btn.classList.remove("bg-[#0D172A]", "text-white", "border-[#0D172A]");
+          btn.classList.add("bg-white", "text-slate-700");
+        }
+      });
+      renderProjectsGrid();
+    }
+
+    function renderProjectsGrid() {
+      const grid = document.getElementById("projectsGrid");
+      const filtered = activeFilter === "all"
+        ? allProjects
+        : allProjects.filter(item => item.category === activeFilter);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full rounded-[26px] bg-white border border-slate-200 p-10 text-center text-sm text-slate-500">
+            Belum ada karya di kategori ini. Tambahkan melalui tombol <strong>Studio Admin</strong> di pojok kanan atas.
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((item, idx) => {
+        const mediaList = Array.isArray(item.media_urls) ? item.media_urls : [];
+        const firstUrl = mediaList[0] || "";
+        const isVideo = firstUrl && (firstUrl.endsWith(".mp4") || firstUrl.endsWith(".webm"));
+
+        let thumbnailHtml = "";
+        if (firstUrl) {
+          thumbnailHtml = isVideo
+            ? `<video src="${firstUrl}" muted loop autoplay playsinline class="w-full h-64 object-cover rounded-2xl border border-slate-200"></video>`
+            : `<img src="${firstUrl}" alt="${item.title}" class="w-full h-64 object-cover rounded-2xl border border-slate-200" onerror="this.src='https://placehold.co/600x450/0D172A/FFFFFF?text=Visual+Preview'" />`;
+        } else if (item.fallbackSvg) {
+          thumbnailHtml = `<div class="w-full max-w-[230px] mx-auto">${item.fallbackSvg}</div>`;
+        } else {
+          thumbnailHtml = `
+            <div class="w-full h-56 rounded-2xl bg-[#0D172A] text-white p-6 flex flex-col justify-between">
+              <span class="text-[10px] font-mono-code text-sky-400">${item.code} // ${item.category_tag}</span>
+              <div class="text-lg font-bold leading-snug">${item.title}</div>
+              <span class="text-[11px] font-mono-code text-slate-400">${item.format}</span>
+            </div>
+          `;
+        }
+
+        return `
+          <article onclick="openInspector('${item.id}')"
+            class="group cursor-pointer rounded-[26px] bg-white border border-slate-200/90 overflow-hidden flex flex-col justify-between transition-all hover:-translate-y-1 hover:shadow-lg">
+            <div>
+              <div class="p-6 bg-slate-50/80 border-b border-slate-200/70 relative">
+                <div class="flex items-center justify-between mb-4">
+                  <span class="px-3 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-700">
+                    ${item.category_tag}
+                  </span>
+                  <span class="text-[11px] font-mono-code text-slate-400">${item.code}</span>
+                </div>
+                <div class="transition-transform duration-300 group-hover:scale-[1.02]">
+                  ${thumbnailHtml}
+                </div>
+              </div>
+
+              <div class="p-6">
+                <div class="text-[11px] font-mono-code text-slate-500 mb-1.5">${item.client} • ${item.format}</div>
+                <h3 class="text-lg sm:text-xl font-bold text-[#0D172A] leading-snug mb-2 group-hover:text-[#1D9BF0] transition-colors">
+                  ${item.title}
+                </h3>
+                <p class="text-xs text-slate-600 leading-relaxed line-clamp-2">
+                  ${item.summary}
+                </p>
+              </div>
+            </div>
+
+            <div class="px-6 py-4 border-t border-slate-100 flex items-center justify-between text-xs">
+              <span class="font-bold text-[#1D9BF0]">${item.metric}</span>
+              <span class="inline-flex items-center gap-1.5 font-semibold text-[#0D172A]">
+                Detail &amp; Naskah
+                <span class="w-6 h-6 rounded-full bg-[#0D172A] text-white flex items-center justify-center text-[11px]">↗</span>
+              </span>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 7. INSPECTOR MODAL (Visual + Script + Jadwal Konten)
+    // =========================================================================
+    function openInspectorByIndex(idx) {
+      if (allProjects[idx]) openInspector(allProjects[idx].id);
+    }
+
+    function openInspector(id) {
+      currentModalProject = allProjects.find(p => String(p.id) === String(id));
+      if (!currentModalProject) return;
+
+      currentMediaIndex = 0;
+      document.getElementById("m-code").textContent = currentModalProject.code;
+      document.getElementById("m-client").textContent = currentModalProject.client;
+      document.getElementById("m-title").textContent = currentModalProject.title;
+      document.getElementById("m-summary").textContent = currentModalProject.summary;
+      document.getElementById("m-role").textContent = currentModalProject.role;
+      document.getElementById("m-format").textContent = currentModalProject.format;
+      document.getElementById("m-pillar").textContent = currentModalProject.pillar;
+      document.getElementById("m-metric").textContent = currentModalProject.metric;
+
+      renderModalMedia();
+      renderModalScripts();
+      renderModalSchedule();
+      switchModalTab("visual");
+
+      document.getElementById("inspectorModal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function renderModalMedia() {
+      const stage = document.getElementById("m-media-stage");
+      const controls = document.getElementById("m-slide-controls");
+      const urls = Array.isArray(currentModalProject.media_urls) ? currentModalProject.media_urls : [];
+
+      if (urls.length > 0) {
+        const activeUrl = urls[currentMediaIndex];
+        const isVideo = activeUrl.endsWith(".mp4") || activeUrl.endsWith(".webm");
+        stage.innerHTML = isVideo
+          ? `<video src="${activeUrl}" controls playsinline class="w-full max-h-[440px] rounded-2xl border border-slate-200 bg-black"></video>`
+          : `<img src="${activeUrl}" alt="Slide ${currentMediaIndex + 1}" class="w-full max-h-[460px] object-contain rounded-2xl border border-slate-200 bg-white" />`;
+
+        controls.innerHTML = urls.length > 1
+          ? urls.map((_, i) => `
+              <button onclick="selectMediaSlide(${i})"
+                class="px-3.5 py-1 rounded-full text-xs font-mono-code font-bold border cursor-pointer ${i === currentMediaIndex ? "bg-[#0D172A] text-white border-[#0D172A]" : "bg-white text-slate-700 border-slate-200"}">
+                Slide 0${i + 1}
+              </button>
+            `).join("")
+          : "";
+      } else if (currentModalProject.fallbackSvg) {
+        stage.innerHTML = `<div class="w-full max-w-xs">${currentModalProject.fallbackSvg}</div>`;
+        controls.innerHTML = `<span class="text-xs text-slate-500">Ilustrasi contoh — Upload gambar aslimu lewat Studio Admin.</span>`;
+      } else {
+        stage.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">Belum ada file gambar/video yang diunggah untuk proyek ini.</div>`;
+        controls.innerHTML = "";
+      }
+    }
+
+    function selectMediaSlide(idx) {
+      currentMediaIndex = idx;
+      renderModalMedia();
+    }
+
+    function renderModalScripts() {
+      const list = Array.isArray(currentModalProject.script_blocks) ? currentModalProject.script_blocks : [];
+      const container = document.getElementById("m-script-list");
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="p-4 rounded-2xl bg-slate-50 text-xs text-slate-500">Belum ada struktur naskah yang ditambahkan.</div>`;
+      } else {
+        container.innerHTML = list.map(block => `
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#1D9BF0] text-white text-[10px] font-mono-code font-bold">${block.tag || "SCENE"}</span>
+              <span class="text-[11px] text-slate-500">Visual: ${block.visual || "-"}</span>
+            </div>
+            <p class="text-xs sm:text-sm font-medium text-[#0D172A] leading-relaxed mt-2">“${block.copy || ""}”</p>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("m-caption").textContent = currentModalProject.caption_text || "(Belum ada caption)";
+      document.getElementById("m-copy-btn").textContent = "Salin Caption";
+    }
+
+    function renderModalSchedule() {
+      const items = Array.isArray(currentModalProject.schedule_items) ? currentModalProject.schedule_items : [];
+      const container = document.getElementById("m-schedule-list");
+
+      if (items.length === 0) {
+        container.innerHTML = `<div class="p-4 rounded-2xl bg-slate-50 text-xs text-slate-500">Belum ada jadwal konten yang ditambahkan.</div>`;
+      } else {
+        container.innerHTML = items.map(row => `
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3 text-xs">
+            <div>
+              <span class="font-mono-code font-bold text-[#0D172A] mr-2">${row.day || "-"}</span>
+              <span class="text-slate-500">• ${row.pillar || "-"}</span>
+              <div class="font-semibold text-slate-800 mt-0.5">${row.title || "-"}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-mono-code font-bold text-[#0D172A]">
+              ${row.status || "PLANNED"}
+            </span>
+          </div>
+        `).join("");
+      }
+    }
+
+    function switchModalTab(tab) {
+      ["visual", "script", "schedule"].forEach(t => {
+        const btn = document.getElementById(`mtab-${t}`);
+        const panel = document.getElementById(`mpanel-${t}`);
+        if (t === tab) {
+          btn.classList.add("bg-[#0D172A]", "text-white", "border-[#0D172A]");
+          btn.classList.remove("bg-white", "text-slate-700");
+          panel.classList.remove("hidden");
+        } else {
+          btn.classList.remove("bg-[#0D172A]", "text-white", "border-[#0D172A]");
+          btn.classList.add("bg-white", "text-slate-700");
+          panel.classList.add("hidden");
+        }
+      });
+    }
+
+    function copyCaptionText() {
+      const text = document.getElementById("m-caption").textContent;
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+
+      const btn = document.getElementById("m-copy-btn");
+      btn.textContent = "Tersalin ✓";
+      showToast("Caption berhasil disalin ke clipboard");
+      setTimeout(() => { btn.textContent = "Salin Caption"; }, 2000);
+    }
+
+    function closeInspector() {
+      document.getElementById("inspectorModal").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    // =========================================================================
+    // 8. STUDIO ADMIN (SUPABASE AUTH + UPLOAD STORAGE + CRUD)
+    // =========================================================================
+    async function openAdminModal() {
+      document.getElementById("adminModal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      await checkAdminSession();
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    async function checkAdminSession() {
+      if (!supabaseClient) return;
+      const { data } = await supabaseClient.auth.getSession();
+      currentUser = data?.session?.user || null;
+
+      const loginView = document.getElementById("adminLoginView");
+      const dashView = document.getElementById("adminDashboardView");
+      const logoutBtn = document.getElementById("logoutBtn");
+
+      if (currentUser) {
+        loginView.classList.add("hidden");
+        dashView.classList.remove("hidden");
+        logoutBtn.classList.remove("hidden");
+        renderAdminItemsList();
+      } else {
+        loginView.classList.remove("hidden");
+        dashView.classList.add("hidden");
+        logoutBtn.classList.add("hidden");
+      }
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("adminEmail").value.trim();
+      const password = document.getElementById("adminPassword").value;
+      const btn = document.getElementById("loginSubmitBtn");
+
+      btn.disabled = true;
+      btn.textContent = "Memverifikasi...";
+
+      try {
+        const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        showToast("Berhasil masuk ke Studio Admin!");
+        await checkAdminSession();
+      } catch (err) {
+        showToast("Login gagal: " + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Masuk & Kelola Karya";
+      }
+    }
+
+    async function handleAdminLogout() {
+      await supabaseClient.auth.signOut();
+      currentUser = null;
+      showToast("Berhasil keluar dari Studio Admin");
+      await checkAdminSession();
+    }
+
+    function parseScriptLines(raw) {
+      if (!raw.trim()) return [];
+      return raw.split("\n").filter(line => line.trim()).map(line => {
+        const parts = line.split("|").map(s => s.trim());
+        return {
+          tag: parts[0] || "BAGIAN",
+          visual: parts[1] || "-",
+          copy: parts[2] || parts[0] || ""
+        };
+      });
+    }
+
+    function parseScheduleLines(raw) {
+      if (!raw.trim()) return [];
+      return raw.split("\n").filter(line => line.trim()).map(line => {
+        const parts = line.split("|").map(s => s.trim());
+        return {
+          day: parts[0] || "HARI",
+          pillar: parts[1] || "Pilar Konten",
+          title: parts[2] || "Konten",
+          status: parts[3] || "PLANNED"
+        };
+      });
+    }
+
+    async function handleSavePortfolio(e) {
+      e.preventDefault();
+      const btn = document.getElementById("savePortfolioBtn");
+      btn.disabled = true;
+      btn.textContent = "Mengunggah & Menyimpan...";
+
+      try {
+        const editId = document.getElementById("editItemId").value;
+        const category = document.getElementById("fCategory").value;
+        const categoryLabels = {
+          visual: "Graphic & Carousel",
+          motion: "Motion & Ads",
+          strategy: "Naskah & Content Plan"
+        };
+
+        // 1. Upload files to Supabase Storage bucket 'portfolio-media' if selected
+        const fileInput = document.getElementById("fMediaFiles");
+        let uploadedUrls = [];
+
+        if (editId) {
+          const existing = allProjects.find(p => String(p.id) === String(editId));
+          if (existing && Array.isArray(existing.media_urls)) {
+            uploadedUrls = [...existing.media_urls];
+          }
+        }
+
+        if (fileInput.files && fileInput.files.length > 0) {
+          if (editId) uploadedUrls = []; // Replace media if new files uploaded during edit
+          for (const file of fileInput.files) {
+            const ext = file.name.split(".").pop();
+            const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
+            const { error: uploadError } = await supabaseClient.storage
+              .from("portfolio-media")
+              .upload(fileName, file);
+
+            if (uploadError) throw uploadError;
+
+            const { data: pubData } = supabaseClient.storage
+              .from("portfolio-media")
+              .getPublicUrl(fileName);
+
+            if (pubData?.publicUrl) {
+              uploadedUrls.push(pubData.publicUrl);
+            }
+          }
+        }
+
+        // 2. Prepare row payload
+        const payload = {
+          code: document.getElementById("fCode").value.trim(),
+          title: document.getElementById("fTitle").value.trim(),
+          client: document.getElementById("fClient").value.trim(),
+          category: category,
+          category_tag: categoryLabels[category] || "Graphic & Carousel",
+          role: document.getElementById("fRole").value.trim(),
+          format: document.getElementById("fFormat").value.trim(),
+          pillar: document.getElementById("fPillar").value.trim(),
+          metric: document.getElementById("fMetric").value.trim(),
+          summary: document.getElementById("fSummary").value.trim(),
+          media_urls: uploadedUrls,
+          script_blocks: parseScriptLines(document.getElementById("fScriptLines").value),
+          schedule_items: parseScheduleLines(document.getElementById("fScheduleLines").value),
+          caption_text: document.getElementById("fCaption").value.trim()
+        };
+
+        if (editId) {
+          const { error } = await supabaseClient
+            .from("portfolio_items")
+            .update(payload)
+            .eq("id", editId);
+          if (error) throw error;
+          showToast("Karya berhasil diperbarui!");
+        } else {
+          const { error } = await supabaseClient
+            .from("portfolio_items")
+            .insert([payload]);
+          if (error) throw error;
+          showToast("Karya baru berhasil ditayangkan!");
+        }
+
+        resetAdminForm();
+        await loadPortfolioData();
+      } catch (err) {
+        showToast("Gagal menyimpan: " + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan & Tayangkan ke Portofolio";
+      }
+    }
+
+    function editPortfolioItem(id) {
+      const item = allProjects.find(p => String(p.id) === String(id));
+      if (!item || item.isDemo) return;
+
+      document.getElementById("formModeTitle").textContent = `Edit Karya: ${item.code}`;
+      document.getElementById("editItemId").value = item.id;
+      document.getElementById("fCode").value = item.code;
+      document.getElementById("fClient").value = item.client;
+      document.getElementById("fCategory").value = item.category;
+      document.getElementById("fTitle").value = item.title;
+      document.getElementById("fRole").value = item.role;
+      document.getElementById("fFormat").value = item.format;
+      document.getElementById("fPillar").value = item.pillar;
+      document.getElementById("fMetric").value = item.metric;
+      document.getElementById("fSummary").value = item.summary;
+      document.getElementById("fCaption").value = item.caption_text || "";
+
+      const scripts = Array.isArray(item.script_blocks) ? item.script_blocks : [];
+      document.getElementById("fScriptLines").value = scripts
+        .map(s => `${s.tag} | ${s.visual} | ${s.copy}`)
+        .join("\n");
+
+      const scheds = Array.isArray(item.schedule_items) ? item.schedule_items : [];
+      document.getElementById("fScheduleLines").value = scheds
+        .map(s => `${s.day} | ${s.pillar} | ${s.title} | ${s.status}`)
+        .join("\n");
+
+      const urls = Array.isArray(item.media_urls) ? item.media_urls : [];
+      document.getElementById("existingMediaPreview").textContent = urls.length > 0
+        ? `Saat ini memiliki ${urls.length} file media tersimpan. Pilih file baru hanya jika ingin menggantinya.`
+        : "";
+
+      document.getElementById("adminModal").scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function deletePortfolioItem(id) {
+      try {
+        const { error } = await supabaseClient
+          .from("portfolio_items")
+          .delete()
+          .eq("id", id);
+        if (error) throw error;
+        showToast("Karya dihapus dari database.");
+        await loadPortfolioData();
+      } catch (err) {
+        showToast("Gagal menghapus: " + err.message, true);
+      }
+    }
+
+    function resetAdminForm() {
+      document.getElementById("formModeTitle").textContent = "+ Tambah Karya Baru ke Portofolio";
+      document.getElementById("editItemId").value = "";
+      document.getElementById("fCode").value = "";
+      document.getElementById("fClient").value = "";
+      document.getElementById("fCategory").value = "visual";
+      document.getElementById("fTitle").value = "";
+      document.getElementById("fRole").value = "";
+      document.getElementById("fFormat").value = "";
+      document.getElementById("fPillar").value = "";
+      document.getElementById("fMetric").value = "";
+      document.getElementById("fSummary").value = "";
+      document.getElementById("fMediaFiles").value = "";
+      document.getElementById("fScriptLines").value = "";
+      document.getElementById("fScheduleLines").value = "";
+      document.getElementById("fCaption").value = "";
+      document.getElementById("existingMediaPreview").textContent = "";
+    }
+
+    function renderAdminItemsList() {
+      const listEl = document.getElementById("adminItemsList");
+      const realItems = allProjects.filter(p => !p.isDemo);
+
+      if (realItems.length === 0) {
+        listEl.innerHTML = `<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-500">Belum ada karya asli di database Supabase. Isi form di atas untuk menambahkan karya pertamamu!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = realItems.map(item => `
+        <div class="p-4 rounded-2xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div>
+            <span class="font-mono-code font-bold text-[#1D9BF0] mr-2">${item.code}</span>
+            <span class="font-bold text-[#0D172A]">${item.title}</span>
+            <div class="text-slate-500 mt-0.5">${item.client} • ${item.category_tag}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="editPortfolioItem('${item.id}')" class="px-3 py-1.5 rounded-full border border-slate-200 font-semibold hover:bg-slate-100 cursor-pointer">
+              Edit
+            </button>
+            <button onclick="deletePortfolioItem('${item.id}')" class="px-3 py-1.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200 font-semibold hover:bg-rose-100 cursor-pointer">
+              Hapus
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Keyboard Escape to close modals
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        closeInspector();
+        closeAdminModal();
+      }
+    });
+
+    // =========================================================================
+    // 9. INISIALISASI HALAMAN
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      setFilter("all");
+      loadPortfolioData();
+    });
+  </script>
+</body>
+</html>
